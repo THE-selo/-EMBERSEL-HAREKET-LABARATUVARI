@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Çembersel Hareket Laboratuvarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background-color: #426DA8;
+    color: white;
+    font-family: 'Baloo 2', cursive;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 36px;
+    text-align: center;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+}
+
+h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.layout {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    align-items: stretch;
+}
+
+.kavramlar-paneli {
+    flex: 1;
+    background-color: #B9E5FF;
+    color: #1B3A6B;
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+.kavramlar-paneli h2 {
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.kavram-karti {
+    background-color: rgba(255,255,255,0.85);
+    border-radius: 14px;
+    padding: 10px 14px;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(27,58,107,0.08);
+}
+
+.kavram-karti p {
+    margin: 3px 0 0 0;
+    font-size: 15px;
+    text-align: left;
+}
+
+.kavram-baslik {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.kavram-formul {
+    background-color: #1B3A6B;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.sag-sutun {
+    flex: 1.45;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    padding: 16px 0;
+}
+
+.simulation-card {
+    display: block;
+    width: 340px;
+    margin: 0 auto;
+    padding: 22px 20px;
+    background-color: #B9E5FF;
+    color: #1B3A6B;
+    border: none;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    transition: transform 0.15s ease;
+}
+
+.simulation-card:hover {
+    transform: scale(1.02);
+}
+
+.kutu-panel {
+    background-color: #B9E5FF;
+    color: #1B3A6B;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+.uzay-sahne {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #050a1e;
+    position: relative;
+}
+
+#uydu-canvas {
+    width: 100%;
+    height: 360px;
+    display: block;
+}
+
+.uydu-ust-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.uydu-ust-bar > * {
+    pointer-events: auto;
+}
+
+.rozet-grubu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rozet {
+    background: rgba(13,27,68,0.88);
+    border: 1px solid rgba(125,211,252,0.45);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.uydu-alt-panel {
+    background: #0c1736;
+    color: #e2f1ff;
+    padding: 12px 14px;
+    border-top: 1px solid rgba(125,211,252,0.25);
+}
+
+.uydu-slider-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+}
+
+.uydu-slider-kutu {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+
+.uydu-slider-kutu label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #B9E5FF;
+    margin-bottom: 4px;
+}
+
+.uydu-slider-kutu input[type="range"] {
+    width: 100%;
+    accent-color: #ffd166;
+    cursor: pointer;
+}
+
+.uydu-alt-not {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #bae6fd;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.btn {
+    padding: 7px 15px;
+    border: none;
+    border-radius: 10px;
+    background-color: #B9E5FF;
+    color: #1B3A6B;
+    font-family: 'Baloo 2', cursive;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.btn:hover {
+    background-color: #dcf2ff;
+}
+
+.btn-koyu {
+    background-color: #1B3A6B;
+    color: white;
+    box-shadow: none;
+}
+
+.btn-koyu:hover {
+    background-color: #285296;
+}
+
+.kontrol-cubugu {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.slider-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    flex: 1;
+}
+
+.slider-ogesi {
+    flex: 1;
+    min-width: 150px;
+}
+
+.slider-ogesi label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.slider-ogesi input[type="range"] {
+    width: 100%;
+    accent-color: #1B3A6B;
+    cursor: pointer;
+}
+
+.deger-ozeti {
+    width: 100%;
+    background: #1B3A6B;
+    color: white;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#degisken-canvas {
+    width: 100%;
+    height: 280px;
+    border-radius: 14px;
+    display: block;
+    background: #080e26;
+}
+
+.gozlem-satiri {
+    width: 100%;
+    background: rgba(27,58,107,0.1);
+    border-left: 4px solid #1B3A6B;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .kavramlar-paneli,
+    .sag-sutun {
+        width: 100%;
+    }
+
+    .sag-sutun {
+        justify-content: flex-start;
+        padding: 0;
+    }
+
+    .uydu-slider-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>ÇEMBERSEL HAREKET LABORATUVARI</h1>
+
+<div class="layout">
+
+<div class="kavramlar-paneli">
+<h2>Kavramlar ve Formüller</h2>
+
+<div class="kavram-karti">
+<div class="kavram-baslik">
+<span>Çizgisel Sürat (v)</span>
+<span class="kavram-formul">v = 2π · r · f</span>
+</div>
+<p>Birim zamanda alınan yolun büyüklüğü. Yarıçap veya frekans artarsa büyür.</p>
+</div>
+
+<div class="kavram-karti">
+<div class="kavram-baslik">
+<span>Çizgisel Hız (v⃗)</span>
+<span class="kavram-formul">Yörüngeye teğet</span>
+</div>
+<p>Büyüklüğü v'ye eşit, yönü her an yörüngeye teğet olan anlık hız vektörüdür.</p>
+</div>
+
+<div class="kavram-karti">
+<div class="kavram-baslik">
+<span>Açısal Hız (ω)</span>
+<span class="kavram-formul">ω = 2π · f</span>
+</div>
+<p>Birim zamanda taranan açı (rad/s). Frekans arttıkça artar.</p>
+</div>
+
+<div class="kavram-karti">
+<div class="kavram-baslik">
+<span>Açısal İvme (α)</span>
+<span class="kavram-formul">α = Δω / Δt</span>
+</div>
+<p>Açısal hızdaki değişim hızı (rad/s²). Sabit frekansta sıfırdır.</p>
+</div>
+
+<div class="kavram-karti">
+<div class="kavram-baslik">
+<span>Merkezcil İvme (a<sub>c</sub>)</span>
+<span class="kavram-formul">a<sub>c</sub> = v² / r = ω² · r</span>
+</div>
+<p>Hız yönünün değişmesinden doğar ve her an çemberin merkezine yönelir.</p>
+</div>
+
+<div class="kavram-karti">
+<div class="kavram-baslik">
+<span>Merkezcil Kuvvet (F<sub>c</sub>)</span>
+<span class="kavram-formul">F<sub>c</sub> = m · a<sub>c</sub></span>
+</div>
+<p>Cismi çembersel yörüngede tutan ve merkeze doğru etki eden net kuvvettir.</p>
+</div>
+</div>
+
+<div class="sag-sutun">
+
+<button id="kutuyu-ac-btn" class="simulation-card" type="button">
+<h2>Uydu Simülasyonu</h2>
+</button>
+
+<div id="uydu-kutusu" class="kutu-panel" style="display:none;">
+
+<h2>Uydu Simülasyonu</h2>
+
+<div class="uzay-sahne">
+
+<div class="uydu-ust-bar">
+<button id="uydu-baslat-btn" class="btn" type="button">Başlat</button>
+
+<div class="rozet-grubu">
+<span class="rozet" id="rozet-v">v = 6.60 m/s</span>
+<span class="rozet" id="rozet-w">ω = 1.57 rad/s</span>
+<span class="rozet" id="rozet-ac">a<sub>c</sub> = 10.36 m/s²</span>
+<span class="rozet" id="rozet-fc">F<sub>c</sub> = 103.63 N</span>
+</div>
+</div>
+
+<canvas id="uydu-canvas" width="760" height="360"></canvas>
+
+<div class="uydu-alt-panel">
+
+<div class="uydu-slider-grid">
+
+<div class="uydu-slider-kutu">
+<label for="uydu-frekans">
+<span>Frekans (f)</span>
+<span id="uydu-f-val">0.25 Hz</span>
+</label>
+<input id="uydu-frekans" type="range" min="0.05" max="0.90" step="0.05" value="0.25">
+</div>
+
+<div class="uydu-slider-kutu">
+<label for="uydu-yaricap">
+<span>Yörünge Yarıçapı (r)</span>
+<span id="uydu-r-val">4.2 m</span>
+</label>
+<input id="uydu-yaricap" type="range" min="2.6" max="5.6" step="0.2" value="4.2">
+</div>
+
+<div class="uydu-slider-kutu">
+<label for="uydu-kutle">
+<span>Uydu Kütlesi (m)</span>
+<span id="uydu-m-val">10 kg</span>
+</label>
+<input id="uydu-kutle" type="range" min="1" max="30" step="1" value="10">
+</div>
+
+</div>
+
+<div class="uydu-alt-not">
+<span id="uydu-periyot">Periyot (T = 1/f): 4.00 s</span>
+<span>Sarı ok: Çizgisel hız vektörü (v⃗) | Mavi ok: Merkezcil ivme (a⃗<sub>c</sub>)</span>
+</div>
+
+</div>
+</div>
+</div>
+
+<button id="degisken-kutuyu-ac-btn" class="simulation-card" type="button">
+<h2>Yarıçap, kütle ve frekans değişirse ne olur?</h2>
+</button>
+
+<div id="degisken-kutusu" class="kutu-panel" style="display:none;">
+
+<h2>Yarıçap (r), Kütle (m) ve Frekans (f) Değişirse Ne Olur?</h2>
+
+<canvas id="degisken-canvas" width="760" height="280"></canvas>
+
+<div class="kontrol-cubugu">
+
+<button id="degisken-baslat-btn" class="btn btn-koyu" type="button">Durdur</button>
+
+<div class="slider-grup">
+
+<div class="slider-ogesi">
+<label for="degisken-r">
+<span>Yarıçap (r)</span>
+<span id="degisken-r-val">3.0 m</span>
+</label>
+<input id="degisken-r" type="range" min="1.5" max="4.5" step="0.25" value="3.0">
+</div>
+
+<div class="slider-ogesi">
+<label for="degisken-m">
+<span>Kütle (m)</span>
+<span id="degisken-m-val">10 kg</span>
+</label>
+<input id="degisken-m" type="range" min="1" max="30" step="1" value="10">
+</div>
+
+<div class="slider-ogesi">
+<label for="degisken-f">
+<span>Frekans (f)</span>
+<span id="degisken-f-val">0.30 Hz</span>
+</label>
+<input id="degisken-f" type="range" min="0.10" max="0.90" step="0.05" value="0.30">
+</div>
+
+</div>
+
+<div class="deger-ozeti" id="degisken-sonuclar"></div>
+<div class="gozlem-satiri" id="degisken-gozlem"></div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+// ============================================================
+// 1) UYDU SİMÜLASYONU
+// ============================================================
+
+const kutuyuAcBtn = document.getElementById("kutuyu-ac-btn");
+const uyduKutusu = document.getElementById("uydu-kutusu");
+const uyduBaslatBtn = document.getElementById("uydu-baslat-btn");
+
+const uyduCanvas = document.getElementById("uydu-canvas");
+const uCtx = uyduCanvas.getContext("2d");
+
+const fSlider = document.getElementById("uydu-frekans");
+const rSlider = document.getElementById("uydu-yaricap");
+const mSlider = document.getElementById("uydu-kutle");
+
+const fVal = document.getElementById("uydu-f-val");
+const rVal = document.getElementById("uydu-r-val");
+const mVal = document.getElementById("uydu-m-val");
+const periyotEl = document.getElementById("uydu-periyot");
+
+const rozetV = document.getElementById("rozet-v");
+const rozetW = document.getElementById("rozet-w");
+const rozetAc = document.getElementById("rozet-ac");
+const rozetFc = document.getElementById("rozet-fc");
+
+let uyduCalisiyor = false;
+let uyduAci = -0.65;
+let dunyaDonus = 0;
+let uyduSonZaman = performance.now();
+
+const yildizlar = Array.from({length:120}, (_,i) => ({
+    x: (i * 97) % 760,
+    y: (i * 53) % 360,
+    r: i % 4 === 0 ? 1.8 : 1.1,
+    alpha: 0.35 + ((i * 19) % 55) / 100
+}));
+
+kutuyuAcBtn.addEventListener("click", () => {
+    kutuyuAcBtn.style.display = "none";
+    uyduKutusu.style.display = "block";
+    uyduSonZaman = performance.now();
+    uyduGuncelleMetin();
+});
+
+uyduBaslatBtn.addEventListener("click", () => {
+    uyduCalisiyor = !uyduCalisiyor;
+    uyduBaslatBtn.textContent = uyduCalisiyor ? "Durdur" : "Başlat";
+    uyduSonZaman = performance.now();
+});
+
+function uyduGuncelleMetin() {
+
+    const f = parseFloat(fSlider.value);
+    const r = parseFloat(rSlider.value);
+    const m = parseFloat(mSlider.value);
+
+    const omega = 2 * Math.PI * f;
+    const v = omega * r;
+    const ac = (v * v) / r;
+    const fc = m * ac;
+    const periyot = 1 / f;
+
+    fVal.textContent = `${f.toFixed(2)} Hz`;
+    rVal.textContent = `${r.toFixed(1)} m`;
+    mVal.textContent = `${m.toFixed(0)} kg`;
+
+    periyotEl.textContent = `Periyot (T = 1/f): ${periyot.toFixed(2)} s`;
+
+    rozetV.textContent = `v = ${v.toFixed(2)} m/s`;
+    rozetW.textContent = `ω = ${omega.toFixed(2)} rad/s`;
+    rozetAc.innerHTML = `a<sub>c</sub> = ${ac.toFixed(2)} m/s²`;
+    rozetFc.innerHTML = `F<sub>c</sub> = ${fc.toFixed(2)} N`;
+}
+
+
+// OK ÇİZİMİ
+
+function okCiz(ctx,x1,y1,x2,y2,renk,kalinlik=2.6) {
+
+    const dx = x2-x1;
+    const dy = y2-y1;
+    const aci = Math.atan2(dy,dx);
+    const bas = 8;
+
+    ctx.save();
+
+    ctx.strokeStyle = renk;
+    ctx.fillStyle = renk;
+    ctx.lineWidth = kalinlik;
+
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+
+    ctx.lineTo(
+        x2-bas*Math.cos(aci-0.5),
+        y2-bas*Math.sin(aci-0.5)
+    );
+
+    ctx.lineTo(
+        x2-bas*Math.cos(aci+0.5),
+        y2-bas*Math.sin(aci+0.5)
+    );
+
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+}
+
+
+// ============================================================
+// YENİ DÜNYA MODELİ
+// ============================================================
+
+function dunyaCiz(ctx,cx,cy,yaricap,donus) {
+
+    ctx.save();
+
+    // ATMOSFER PARLAMASI
+
+    const atmosfer = ctx.createRadialGradient(
+        cx,cy,yaricap*0.85,
+        cx,cy,yaricap*1.38
+    );
+
+    atmosfer.addColorStop(0,"rgba(40,150,255,0)");
+    atmosfer.addColorStop(0.72,"rgba(30,144,255,0.12)");
+    atmosfer.addColorStop(0.90,"rgba(75,190,255,0.30)");
+    atmosfer.addColorStop(1,"rgba(75,190,255,0)");
+
+    ctx.fillStyle = atmosfer;
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,yaricap*1.38,0,Math.PI*2);
+    ctx.fill();
+
+
+    // DÜNYA KÜRESİ
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,yaricap,0,Math.PI*2);
+    ctx.clip();
+
+
+    // OKYANUS GRADYANİ
+
+    const okyanus = ctx.createRadialGradient(
+        cx-yaricap*0.38,
+        cy-yaricap*0.42,
+        yaricap*0.03,
+        cx+yaricap*0.15,
+        cy+yaricap*0.10,
+        yaricap*1.3
+    );
+
+    okyanus.addColorStop(0,"#63c9ef");
+    okyanus.addColorStop(0.25,"#238fc7");
+    okyanus.addColorStop(0.55,"#12629d");
+    okyanus.addColorStop(0.82,"#073c70");
+    okyanus.addColorStop(1,"#020b25");
+
+    ctx.fillStyle = okyanus;
+
+    ctx.fillRect(
+        cx-yaricap,
+        cy-yaricap,
+        yaricap*2,
+        yaricap*2
+    );
+
+
+    // KITALAR
+
+    ctx.save();
+
+    ctx.translate(cx,cy);
+
+    // Dünya döndükçe kıtaların hafif hareket etmesi
+
+    const kayma = Math.sin(donus)*yaricap*0.10;
+
+    ctx.translate(kayma,0);
+
+    function kita(noktalar,renk) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            noktalar[0][0]*yaricap,
+            noktalar[0][1]*yaricap
+        );
+
+        for(let i=1;i<noktalar.length;i++) {
+
+            ctx.lineTo(
+                noktalar[i][0]*yaricap,
+                noktalar[i][1]*yaricap
+            );
+
+        }
+
+        ctx.closePath();
+
+        ctx.fillStyle = renk;
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(30,75,42,0.35)";
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+    }
+
+
+    // KUZEY AMERİKA
+
+    kita([
+        [-0.88,-0.48],
+        [-0.75,-0.65],
+        [-0.57,-0.72],
+        [-0.38,-0.61],
+        [-0.29,-0.46],
+        [-0.39,-0.34],
+        [-0.45,-0.18],
+        [-0.62,-0.14],
+        [-0.76,-0.28]
+    ],"#679b60");
+
+
+    // GÜNEY AMERİKA
+
+    kita([
+        [-0.42,-0.10],
+        [-0.28,-0.04],
+        [-0.22,0.12],
+        [-0.27,0.32],
+        [-0.37,0.68],
+        [-0.47,0.47],
+        [-0.52,0.18]
+    ],"#477f4b");
+
+
+    // AVRUPA VE ASYA
+
+    kita([
+        [-0.10,-0.53],
+        [0.02,-0.68],
+        [0.22,-0.72],
+        [0.43,-0.63],
+        [0.62,-0.51],
+        [0.82,-0.36],
+        [0.74,-0.18],
+        [0.58,-0.08],
+        [0.42,0.02],
+        [0.22,-0.02],
+        [0.07,-0.15],
+        [-0.08,-0.22]
+    ],"#799e5b");
+
+
+    // AFRİKA
+
+    kita([
+        [-0.12,-0.14],
+        [0.08,-0.14],
+        [0.20,0.04],
+        [0.18,0.27],
+        [0.05,0.56],
+        [-0.06,0.66],
+        [-0.19,0.37],
+        [-0.25,0.08]
+    ],"#9a9b58");
+
+
+    // AVUSTRALYA
+
+    kita([
+        [0.53,0.35],
+        [0.70,0.30],
+        [0.83,0.39],
+        [0.78,0.53],
+        [0.61,0.59],
+        [0.49,0.48]
+    ],"#8b9b5b");
+
+
+    ctx.restore();
+
+
+    // KITA ÜZERİNDE YÜZEY DETAYLARI
+
+    ctx.save();
+
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = "#d5c58b";
+    ctx.lineWidth = 1;
+
+    for(let i=0;i<8;i++) {
+
+        const bx = cx + Math.sin(i*2.4)*yaricap*0.48;
+        const by = cy + Math.cos(i*1.8)*yaricap*0.35;
+
+        ctx.beginPath();
+
+        ctx.moveTo(bx,by);
+        ctx.quadraticCurveTo(
+            bx+8,by+5,
+            bx+14,by-3
+        );
+
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+
+    // BULUTLAR
+
+    ctx.save();
+
+    ctx.globalAlpha = 0.65;
+    ctx.lineCap = "round";
+
+    const bulutlar = [
+        [-0.52,-0.48,0.25],
+        [-0.15,-0.38,0.30],
+        [0.28,-0.35,0.28],
+        [0.52,-0.05,0.20],
+        [-0.38,0.12,0.26],
+        [0.08,0.26,0.32],
+        [-0.08,0.56,0.22]
+    ];
+
+    bulutlar.forEach(([bx,by,uzunluk],i)=> {
+
+        const x = cx+bx*yaricap;
+        const y = cy+by*yaricap;
+
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.lineWidth = 2.5+(i%3);
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            x-uzunluk*yaricap,
+            y
+        );
+
+        ctx.bezierCurveTo(
+            x-uzunluk*yaricap*0.5,
+            y-5,
+            x+uzunluk*yaricap*0.5,
+            y+5,
+            x+uzunluk*yaricap,
+            y
+        );
+
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            3,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+    });
+
+    ctx.restore();
+
+
+    // KUTUP BULUTLARI
+
+    const kutup = ctx.createRadialGradient(
+        cx,
+        cy-yaricap*0.84,
+        1,
+        cx,
+        cy-yaricap*0.84,
+        yaricap*0.20
+    );
+
+    kutup.addColorStop(0,"rgba(255,255,255,0.85)");
+    kutup.addColorStop(1,"rgba(255,255,255,0)");
+
+    ctx.fillStyle = kutup;
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        cx,
+        cy-yaricap*0.84,
+        yaricap*0.23,
+        yaricap*0.10,
+        0,0,Math.PI*2
+    );
+
+    ctx.fill();
+
+
+    // KÜRESEL GÖLGE
+
+    const golge = ctx.createRadialGradient(
+        cx-yaricap*0.43,
+        cy-yaricap*0.42,
+        yaricap*0.03,
+        cx+yaricap*0.15,
+        cy+yaricap*0.12,
+        yaricap*1.18
+    );
+
+    golge.addColorStop(0,"rgba(255,255,255,0.13)");
+    golge.addColorStop(0.35,"rgba(255,255,255,0.03)");
+    golge.addColorStop(0.65,"rgba(0,0,0,0.15)");
+    golge.addColorStop(0.85,"rgba(0,0,0,0.45)");
+    golge.addColorStop(1,"rgba(0,0,0,0.88)");
+
+    ctx.fillStyle = golge;
+
+    ctx.fillRect(
+        cx-yaricap,
+        cy-yaricap,
+        yaricap*2,
+        yaricap*2
+    );
+
+    ctx.restore();
+
+    ctx.restore();
+
+
+    // ATMOSFER KENARI
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,yaricap,0,Math.PI*2);
+
+    ctx.strokeStyle = "rgba(125,211,252,0.75)";
+    ctx.lineWidth = 1.8;
+
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+
+// ============================================================
+// YENİ GERÇEKÇİ UYDU MODELİ
+// ============================================================
+
+function uyduCiz(ctx,x,y,cx,cy,aci,v,ac) {
+
+    // ÇİZGİSEL HIZ VEKTÖRÜ
+
+    const tx = -Math.sin(aci);
+    const ty = Math.cos(aci);
+
+    const hizBoy = Math.min(72,Math.max(24,v*5.2));
+
+    const vx2 = x+tx*hizBoy;
+    const vy2 = y+ty*hizBoy;
+
+    okCiz(ctx,x,y,vx2,vy2,"#ffd166",2.6);
+
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "bold 12px 'Baloo 2', cursive";
+    ctx.fillText("v⃗",vx2+5,vy2-3);
+
+
+    // MERKEZCİL İVME VEKTÖRÜ
+
+    const dxM = cx-x;
+    const dyM = cy-y;
+
+    const boyM = Math.hypot(dxM,dyM)||1;
+
+    const ivmeBoy = Math.min(54,Math.max(18,ac*2.6));
+
+    const mx2 = x+(dxM/boyM)*ivmeBoy;
+    const my2 = y+(dyM/boyM)*ivmeBoy;
+
+    okCiz(ctx,x,y,mx2,my2,"#38bdf8",2.4);
+
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillText("a⃗c",mx2-16,my2+12);
+
+
+    // UYDU MODELİ
+
+    ctx.save();
+
+    ctx.translate(x,y);
+
+    ctx.rotate(Math.atan2(ty,tx));
+
+
+    // UYDU GÖLGESİ
+
+    ctx.shadowColor = "rgba(0,0,0,0.7)";
+    ctx.shadowBlur = 7;
+
+
+    // GÜNEŞ PANELİ ÇİZİM FONKSİYONU
+
+    function panelCiz(yKonum) {
+
+        ctx.save();
+
+        ctx.translate(0,yKonum);
+
+
+        // Panel gövdesi
+
+        const panel = ctx.createLinearGradient(
+            -8,-18,
+            8,18
+        );
+
+        panel.addColorStop(0,"#153e7b");
+        panel.addColorStop(0.5,"#2476bd");
+        panel.addColorStop(1,"#092752");
+
+        ctx.fillStyle = panel;
+
+        ctx.fillRect(-8,-18,16,36);
+
+
+        // Panel çerçevesi
+
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = "#a5d7f5";
+        ctx.lineWidth = 1;
+
+        ctx.strokeRect(-8,-18,16,36);
+
+
+        // Güneş hücreleri
+
+        ctx.strokeStyle = "rgba(190,225,255,0.85)";
+        ctx.lineWidth = 0.65;
+
+        for(let i=-12;i<=12;i+=6) {
+
+            ctx.beginPath();
+
+            ctx.moveTo(-8,i);
+            ctx.lineTo(8,i);
+
+            ctx.stroke();
+        }
+
+        ctx.beginPath();
+
+        ctx.moveTo(0,-18);
+        ctx.lineTo(0,18);
+
+        ctx.stroke();
+
+
+        // Panel ışık yansıması
+
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fillRect(-7,-17,4,34);
+
+        ctx.restore();
+    }
+
+
+    // İKİ GÜNEŞ PANELİ
+
+    panelCiz(-30);
+    panelCiz(30);
+
+
+    // PANEL BAĞLANTILARI
+
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(0,-12);
+    ctx.lineTo(0,-18);
+
+    ctx.moveTo(0,12);
+    ctx.lineTo(0,18);
+
+    ctx.stroke();
+
+
+    // ANA UYDU GÖVDESİ
+
+    const govde = ctx.createLinearGradient(
+        -10,-12,
+        10,12
+    );
+
+    govde.addColorStop(0,"#ffffff");
+    govde.addColorStop(0.25,"#dbeafe");
+    govde.addColorStop(0.55,"#94a3b8");
+    govde.addColorStop(0.85,"#64748b");
+    govde.addColorStop(1,"#334155");
+
+    ctx.fillStyle = govde;
+
+    ctx.beginPath();
+
+    ctx.roundRect(-9,-12,18,24,3);
+
+    ctx.fill();
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+
+    ctx.stroke();
+
+
+    // ALTIN RENKLİ ISI KALKANI
+
+    const altin = ctx.createLinearGradient(
+        -8,0,
+        8,0
+    );
+
+    altin.addColorStop(0,"#9b6b20");
+    altin.addColorStop(0.5,"#ffe0a0");
+    altin.addColorStop(1,"#b88635");
+
+    ctx.fillStyle = altin;
+
+    ctx.fillRect(-8,-3,16,6);
+
+
+    // GÖVDE IŞIK DETAYI
+
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillRect(-6,-9,3,5);
+
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(3,-8,3,4);
+
+
+    // ANTEN
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+
+    ctx.moveTo(0,-12);
+    ctx.lineTo(0,-22);
+
+    ctx.stroke();
+
+
+    // ANTEN UCU
+
+    ctx.fillStyle = "#f8fafc";
+
+    ctx.beginPath();
+
+    ctx.arc(0,-23,2.5,0,Math.PI*2);
+
+    ctx.fill();
+
+
+    // ANTEN PARABOLÜ
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+
+    ctx.arc(0,-22,5,Math.PI,Math.PI*2);
+
+    ctx.stroke();
+
+
+    ctx.restore();
+}
+
+
+// ============================================================
+// UYDU ANİMASYONU
+// ============================================================
+
+function uyduDongu(simdi) {
+
+    requestAnimationFrame(uyduDongu);
+
+    const dt = Math.min(0.05,(simdi-uyduSonZaman)/1000);
+
+    uyduSonZaman = simdi;
+
+    const f = parseFloat(fSlider.value);
+    const r = parseFloat(rSlider.value);
+
+    const omega = 2*Math.PI*f;
+    const v = omega*r;
+    const ac = (v*v)/r;
+
+    if(uyduCalisiyor) {
+
+        uyduAci += omega*dt*0.65;
+        dunyaDonus += dt*0.35;
+
+    }
+
+    uCtx.clearRect(
+        0,0,
+        uyduCanvas.width,
+        uyduCanvas.height
+    );
+
+
+    // UZAY ARKA PLANI
+
+    const uzayGrad = uCtx.createRadialGradient(
+        380,180,30,
+        380,180,420
+    );
+
+    uzayGrad.addColorStop(0,"#101e42");
+    uzayGrad.addColorStop(1,"#040817");
+
+    uCtx.fillStyle = uzayGrad;
+
+    uCtx.fillRect(
+        0,0,
+        uyduCanvas.width,
+        uyduCanvas.height
+    );
+
+
+    // YILDIZLAR
+
+    for(const s of yildizlar) {
+
+        uCtx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+
+        uCtx.beginPath();
+
+        uCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+
+        uCtx.fill();
+    }
+
+
+    const cx = uyduCanvas.width/2;
+    const cy = uyduCanvas.height/2+6;
+
+    const rx = Math.min(250,Math.max(115,r*38));
+    const ry = rx*0.56;
+
+
+    // YÖRÜNGE
+
+    uCtx.save();
+
+    uCtx.strokeStyle = "rgba(125,211,252,0.65)";
+    uCtx.lineWidth = 2;
+
+    uCtx.beginPath();
+
+    uCtx.ellipse(
+        cx,cy,
+        rx,ry,
+        0,0,Math.PI*2
+    );
+
+    uCtx.stroke();
+
+    uCtx.restore();
+
+
+    // YENİ DÜNYA
+
+    dunyaCiz(uCtx,cx,cy,56,dunyaDonus);
+
+
+    // UYDU KONUMU
+
+    const ux = cx+Math.cos(uyduAci)*rx;
+    const uy = cy+Math.sin(uyduAci)*ry;
+
+
+    // YENİ UYDU
+
+    uyduCiz(uCtx,ux,uy,cx,cy,uyduAci,v,ac);
+
+}
+
+
+[fSlider,rSlider,mSlider].forEach(el=>{
+    el.addEventListener("input",uyduGuncelleMetin);
+});
+
+uyduGuncelleMetin();
+
+requestAnimationFrame(uyduDongu);
+
+
+// ============================================================
+// 2) YARIÇAP, KÜTLE VE FREKANS DEĞİŞİRSE NE OLUR?
+// ============================================================
+
+const degiskenKutuyuAcBtn = document.getElementById("degisken-kutuyu-ac-btn");
+const degiskenKutusu = document.getElementById("degisken-kutusu");
+
+const degiskenCanvas = document.getElementById("degisken-canvas");
+const dCtx = degiskenCanvas.getContext("2d");
+
+const degiskenBaslatBtn = document.getElementById("degisken-baslat-btn");
+
+const rDegSlider = document.getElementById("degisken-r");
+const mDegSlider = document.getElementById("degisken-m");
+const fDegSlider = document.getElementById("degisken-f");
+
+const rDegVal = document.getElementById("degisken-r-val");
+const mDegVal = document.getElementById("degisken-m-val");
+const fDegVal = document.getElementById("degisken-f-val");
+
+const degiskenSonuclar = document.getElementById("degisken-sonuclar");
+const degiskenGozlem = document.getElementById("degisken-gozlem");
+
+const REF_R = 3.0;
+const REF_M = 10;
+const REF_F = 0.30;
+
+let degiskenCalisiyor = true;
+let degiskenAci = 0;
+let refAci = 0;
+let degiskenSonZaman = performance.now();
+
+
+degiskenKutuyuAcBtn.addEventListener("click",()=>{
+
+    degiskenKutuyuAcBtn.style.display = "none";
+    degiskenKutusu.style.display = "block";
+
+    degiskenSonZaman = performance.now();
+
+    degiskenGuncelleMetin();
+
+});
+
+
+degiskenBaslatBtn.addEventListener("click",()=>{
+
+    degiskenCalisiyor = !degiskenCalisiyor;
+
+    degiskenBaslatBtn.textContent =
+        degiskenCalisiyor ? "Durdur" : "Başlat";
+
+    degiskenSonZaman = performance.now();
+
+});
+
+
+function cemberFizik(r,m,f) {
+
+    const omega = 2*Math.PI*f;
+    const v = omega*r;
+    const ac = omega*omega*r;
+    const fc = m*ac;
+
+    return {omega,v,ac,fc};
+
+}
+
+
+function degiskenGuncelleMetin() {
+
+    const r = parseFloat(rDegSlider.value);
+    const m = parseFloat(mDegSlider.value);
+    const f = parseFloat(fDegSlider.value);
+
+    rDegVal.textContent = `${r.toFixed(2)} m`;
+    mDegVal.textContent = `${m.toFixed(0)} kg`;
+    fDegVal.textContent = `${f.toFixed(2)} Hz`;
+
+    const aktif = cemberFizik(r,m,f);
+    const ref = cemberFizik(REF_R,REF_M,REF_F);
+
+    degiskenSonuclar.innerHTML = `
+
+        <span><strong>v:</strong> ${aktif.v.toFixed(2)} m/s (Ref: ${ref.v.toFixed(2)})</span>
+
+        <span><strong>ω:</strong> ${aktif.omega.toFixed(2)} rad/s (Ref: ${ref.omega.toFixed(2)})</span>
+
+        <span><strong>a<sub>c</sub>:</strong> ${aktif.ac.toFixed(2)} m/s² (Ref: ${ref.ac.toFixed(2)})</span>
+
+        <span><strong>F<sub>c</sub>:</strong> ${aktif.fc.toFixed(2)} N (Ref: ${ref.fc.toFixed(2)})</span>
+
+    `;
+
+    const rFark = Math.abs(r-REF_R)>0.01;
+    const mFark = Math.abs(m-REF_M)>0.01;
+    const fFark = Math.abs(f-REF_F)>0.001;
+
+
+    if(mFark && !rFark && !fFark) {
+
+        degiskenGozlem.textContent =
+        `Kütle (m = ${m} kg) değişti: v, ω ve a_c değişmedi; F_c = m · a_c ilişkisi nedeniyle merkezcil kuvvet ${aktif.fc.toFixed(2)} N oldu.`;
+
+    }
+
+    else if(rFark && !mFark && !fFark) {
+
+        degiskenGozlem.textContent =
+        `Yarıçap (r = ${r.toFixed(2)} m) değişti: Frekans sabit olduğu için ω aynı kaldı; v = 2πrf ve a_c = ω²r yarıçapla doğru orantılı değişti.`;
+
+    }
+
+    else if(fFark && !rFark && !mFark) {
+
+        degiskenGozlem.textContent =
+        `Frekans (f = ${f.toFixed(2)} Hz) değişti: ω ve v arttı; a_c = ω²r frekansın karesiyle büyüdü.`;
+
+    }
+
+    else {
+
+        degiskenGozlem.textContent =
+        `Kesikli çember referans durumu (r = 3.00 m, m = 10 kg, f = 0.30 Hz), dolu çember ise aktif değerleri gösterir.`;
+
+    }
+
+}
+
+
+// İKİNCİ SİMÜLASYON ANİMASYONU
+
+function degiskenDongu(simdi) {
+
+    requestAnimationFrame(degiskenDongu);
+
+    const dt = Math.min(0.05,(simdi-degiskenSonZaman)/1000);
+
+    degiskenSonZaman = simdi;
+
+    const r = parseFloat(rDegSlider.value);
+    const m = parseFloat(mDegSlider.value);
+    const f = parseFloat(fDegSlider.value);
+
+    const aktif = cemberFizik(r,m,f);
+    const ref = cemberFizik(REF_R,REF_M,REF_F);
+
+
+    if(degiskenCalisiyor) {
+
+        degiskenAci += aktif.omega*dt*0.8;
+        refAci += ref.omega*dt*0.8;
+
+    }
+
+
+    dCtx.clearRect(
+        0,0,
+        degiskenCanvas.width,
+        degiskenCanvas.height
+    );
+
+
+    const cx = degiskenCanvas.width/2;
+    const cy = degiskenCanvas.height/2;
+
+    const olcek = 24;
+
+
+    // MERKEZ
+
+    dCtx.fillStyle = "#60a5fa";
+
+    dCtx.beginPath();
+
+    dCtx.arc(cx,cy,8,0,Math.PI*2);
+
+    dCtx.fill();
+
+
+    // REFERANS ÇEMBERİ
+
+    const refPx = REF_R*olcek;
+
+    dCtx.save();
+
+    dCtx.setLineDash([6,6]);
+
+    dCtx.strokeStyle = "rgba(185,229,255,0.45)";
+    dCtx.lineWidth = 2;
+
+    dCtx.beginPath();
+
+    dCtx.arc(cx,cy,refPx,0,Math.PI*2);
+
+    dCtx.stroke();
+
+    dCtx.restore();
+
+
+    // REFERANS CİSMİ
+
+    const rx = cx+Math.cos(refAci)*refPx;
+    const ry = cy+Math.sin(refAci)*refPx;
+
+    dCtx.fillStyle = "rgba(185,229,255,0.65)";
+
+    dCtx.beginPath();
+
+    dCtx.arc(rx,ry,5,0,Math.PI*2);
+
+    dCtx.fill();
+
+
+    // AKTİF ÇEMBER
+
+    const aktifPx = r*olcek;
+
+    dCtx.strokeStyle = "#7fd1ff";
+    dCtx.lineWidth = 2.5;
+
+    dCtx.beginPath();
+
+    dCtx.arc(cx,cy,aktifPx,0,Math.PI*2);
+
+    dCtx.stroke();
+
+
+    // AKTİF CİSİM
+
+    const x = cx+Math.cos(degiskenAci)*aktifPx;
+    const y = cy+Math.sin(degiskenAci)*aktifPx;
+
+    const yaricapPx = 6+(m/30)*7;
+
+    dCtx.fillStyle = "#ffd166";
+
+    dCtx.beginPath();
+
+    dCtx.arc(x,y,yaricapPx,0,Math.PI*2);
+
+    dCtx.fill();
+
+
+    // HIZ VEKTÖRÜ
+
+    const tx = -Math.sin(degiskenAci);
+    const ty = Math.cos(degiskenAci);
+
+    const okBoyu = Math.min(76,Math.max(22,aktif.v*3.0));
+
+    okCiz(
+        dCtx,
+        x,y,
+        x+tx*okBoyu,
+        y+ty*okBoyu,
+        "#ffd166",
+        2.5
+    );
+
+}
+
+
+[rDegSlider,mDegSlider,fDegSlider].forEach(el=>{
+
+    el.addEventListener("input",degiskenGuncelleMetin);
+
+});
+
+degiskenGuncelleMetin();
+
+requestAnimationFrame(degiskenDongu);
+
+</script>
+
+</body>
+</html>
