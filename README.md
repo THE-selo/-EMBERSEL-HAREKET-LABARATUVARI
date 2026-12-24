@@ -1,2 +1,2 @@
 # -CEMBERSEL-HAREKET-LABARATUVARI
-Düzgün çembersel hareket kavramlarını simülasyon ile açıklar
+Düzgün Cembersel Hareket kavramlarını acıklar.
